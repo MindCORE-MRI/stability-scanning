@@ -1,5 +1,7 @@
 ## Script to read in stability metrics and generate some reports
 
+## Update 2026-12-15: Dropped 64- and 20-channel scans. Added a few to the 32-channel block.
+
 #install.packages(c("ggplot2", "readr", "fs", "dplyr", "tidyr", "RColorBrewer", "lubridate"), repos = "https://cloud.r-project.org")
 
 # Load packages
@@ -15,37 +17,17 @@ library(lubridate)
 
 
 # Set working directory as the home directory on the data transfer computer
-setwd("~/stability")
+#setwd("~/stability")
+setwd("~/projects/stability-scanning")
 
 # Define scan sequences. Names are hard-coded, so will need to be updated if anything changes on the scanner.
 sequences <- c(
-  'ses64ch_funcbold_acqcmrrstd_taskwarmup',
-  'ses64ch_funcbold_acqsiemensstd_tasktsnr',
-  'ses64ch_funcbold_acqcmrrstd_tasktsnr',
-  'ses64ch_funcbold_acqsiemensbasic_tasktsnr',
-  'ses64ch_funcbold_acqcmrrstd_tasktsnrxacpc',
-  'ses32ch_funcbold_acqsiemensstd_tasktsnr',
-  'ses32ch_funcbold_acqsiemensbasic_tasktsnr',
-  'ses32ch_funcbold_acqcmrrstd_tasktsnr',
-  'ses32ch_funcbold_acqcmrrstd_tasktsnrxacpc',
-  'ses20ch_funcbold_acqsiemensstd_tasktsnr',
-  'ses20ch_funcbold_acqcmrrstd_tasktsnr',
-  'ses20ch_funcbold_acqcmrrstd_tasktsnrxacpc'
-)
-
-sequences_orthanc <- c(
-  'ses-64ch_func-bold_acq-cmrrstd_task-warmup',
-  'ses-64ch_func-bold_acq-siemensstd_task-tsnr',
-  'ses-64ch_func-bold_acq-cmrrstd_task-tsnr',
-  'ses-64ch_func-bold_acq-siemensbasic_task-tsnr',
-  'ses-64ch_func-bold_acq-cmrrstd_task-tsnrxacpc',
+  'ses-32ch_func-bold_acq-cmrrstd_task-warmup',
   'ses-32ch_func-bold_acq-siemensstd_task-tsnr',
-  'ses-32ch_func-bold_acq-siemensbasic_task-tsnr',
   'ses-32ch_func-bold_acq-cmrrstd_task-tsnr',
+  'ses-32ch_func-bold_acq-siemensbasic_task-tsnr',
   'ses-32ch_func-bold_acq-cmrrstd_task-tsnrxacpc',
-  'ses-20ch_func-bold_acq-siemensstd_task-tsnr',
-  'ses-20ch_func-bold_acq-cmrrstd_task-tsnr',
-  'ses-20ch_func-bold_acq-cmrrstd_task-tsnrxacpc'
+  'ses-32ch_func-bold_acq-cmrrme_task-tsnrxacpc'
 )
 
 sequence_descriptions <- c(
@@ -54,14 +36,9 @@ sequence_descriptions <- c(
   'CMRR MB=3, 2mm^3',
   'Siemens Basic, 3mm^3',
   'CMRR MB=3, ACPC aligned, 2mm^3',
-  'Siemens Grappa=2, 3mm^3',
-  'Siemens Basic, 3mm^3',
-  'CMRR MB=3, 2mm^3',
-  'CMRR MB=3, ACPC aligned, 2mm^3',
-  'Siemens Grappa=2, 3mm^3',
-  'CMRR MB=3, 2mm^3',
-  'CMRR MB=3, ACPC aligned, 2mm^3'
+  'CMRR Multi-echo, MB=3, ACPC aligned, 2mm^3'
 )
+
 
 sequence_labels <- setNames(sequence_descriptions, sequences)
 
@@ -87,10 +64,6 @@ for (i in seq_along(sequences)) {
     dirs <- list.dirs(scan_dirs[j], full.names = TRUE, recursive = TRUE)
     
     matching_dir <- dirs[grepl(sequences[i], dirs)]
-    #check to see if the scan directory didn't read in
-    if (length(matching_dir) == 0) {
-      matching_dir <- dirs[grepl(sequences_orthanc[i], dirs)]
-    }
     
     if (length(matching_dir) > 0) {
       folder <- matching_dir[1]
@@ -141,9 +114,9 @@ metric_data <- bind_rows(
 metric_data <- metric_data %>%
   mutate(
     HeadCoil = case_when(
-      grepl("ses64ch", Sequence) ~ "64-Ch",
-      grepl("ses32ch", Sequence) ~ "32-Ch",
-      grepl("ses20ch", Sequence) ~ "20-Ch"
+      grepl("ses-64ch", Sequence) ~ "64-Ch",
+      grepl("ses-32ch", Sequence) ~ "32-Ch",
+      grepl("ses-20ch", Sequence) ~ "20-Ch"
     ),
     Metric = factor(Metric, levels = c("SNR", "SFNR", "MeanGhost")),
     Date = as.Date(Date)
@@ -160,7 +133,7 @@ n_colors <- length(unique_sequences)
 #colors <- scales::hue_pal()(n_colors)  # auto-generate N colors
 #colors <- qualitative_hcl(n_colors, palette = "Set 2")
 #colors <- viridis(n_colors, option = "A", direction = -1)
-colors <- brewer.pal(n_colors, "Set3")
+colors <- brewer.pal(n_colors, "Set2")
 
 sequence_labels <- setNames(sequence_descriptions, sequences)
 color_values <- setNames(colors, sequences)
@@ -266,7 +239,10 @@ df_long <- df %>%
         "GC4 Temp Start",
         "GC4 Temp Post-EPI1",
         "GC4 Temp Post-EPI2",
-        "GC4 Temp Post-EPI3"
+        "GC4 Temp Post-EPI3",
+        "GC4 Temp Post-EPI4",
+        "GC4 Temp Post-EPI5",
+        "GC4 Temp Post-EPI6"
       )
     )
   )
@@ -299,7 +275,11 @@ ggsave(
 
 # HTML export
 html_file <- "Summary.html"
-cat('<!DOCTYPE html>
+
+# Capture timestamp
+timestamp <- format(Sys.time(), "%Y-%m-%d at %H:%M")
+
+cat(paste0('<!DOCTYPE html>
 <html>
 <head>
   <title>Stability Measures</title>
@@ -309,11 +289,11 @@ cat('<!DOCTYPE html>
 </head>
 <body>
   <h1>Scanner Stability Measures</h1>
-  <img src="Graphs/64-Ch_summary.png" alt="64-channel head coil summary">
   <img src="Graphs/32-Ch_summary.png" alt="32-channel head coil summary">
-  <img src="Graphs/20-Ch_summary.png" alt="20-channel head coil summary">
   <img src="Graphs/gradient_coil_temps.png" alt="Gradient coil temps">
+  <p style="color: black; font-size: 0.9em;">Note: Stability scanning protocol updated on 2026-12-14 for just 32-channel coil with expanded scan sequences.</p>
+  <p style="color: gray; font-size: 0.9em;">Updated: ', timestamp, '</p>
 </body>
-</html>', file = html_file)
+</html>'), file = html_file)
 
 cat(sprintf('HTML file "%s" created successfully.\n', html_file))

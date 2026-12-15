@@ -36,27 +36,36 @@ today=$(date +"%m/%d/%y")
 #read in last line for default temps
 last_line=$(tail -n 1 "$csv_file")
 #internal file separator
-IFS=',' read -r _ last_start last_epi1 last_epi2 last_epi3 <<< "$last_line"
+IFS=',' read -r _ last_start last_epi1 last_epi2 last_epi3 last_epi4 last_epi5 last_epi6 <<< "$last_line"
 #trim leading spaces
 last_start=$(echo "$last_start" | xargs)
 last_epi1=$(echo "$last_epi1" | xargs)
 last_epi2=$(echo "$last_epi2" | xargs)
 last_epi3=$(echo "$last_epi3" | xargs)
+last_epi4=$(echo "$last_epi4" | xargs)
+last_epi5=$(echo "$last_epi5" | xargs)
+last_epi6=$(echo "$last_epi6" | xargs)
 
 #prompt for new values using last week's values as defaults
 read -p "GC4 Temp Start [$last_start]: " start
 read -p "GC4 Temp Post-EPI1 [$last_epi1]: " epi1
 read -p "GC4 Temp Post-EPI2 [$last_epi2]: " epi2
 read -p "GC4 Temp Post-EPI3 [$last_epi3]: " epi3
+read -p "GC4 Temp Post-EPI4 [$last_epi4]: " epi4
+read -p "GC4 Temp Post-EPI5 [$last_epi5]: " epi5
+read -p "GC4 Temp Post-EPI6 [$last_epi6]: " epi6
 
 #use defaults if you hit 'enter'
 start=${start:-$last_start}
 epi1=${epi1:-$last_epi1}
 epi2=${epi2:-$last_epi2}
 epi3=${epi3:-$last_epi3}
+epi4=${epi4:-$last_epi4}
+epi5=${epi5:-$last_epi5}
+epi6=${epi6:-$last_epi6}
 
 #append new line to csv
-echo "$today, $start, $epi1, $epi2, $epi3" >> $csv_file
+echo "$today,$start,$epi1,$epi2,$epi3,$epi4,$epi5,$epi6" >> $csv_file
 
 ## Pull dicoms from Orthanc
 orthanc_ids=$(curl -s -X POST http://localhost:8042/tools/find \
