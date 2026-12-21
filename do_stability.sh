@@ -15,8 +15,8 @@ if [ $# -eq 0 ]; then
 fi
 subid=$1
 
-# Set the stability scan directory (assume it's ~/stability)
-stabdir=~/stability
+# Set the stability scan directory (assume it's ~/stability-scanning)
+stabdir=~/stability-scanning
 
 #set the input directory (assumes it's in ~/stability/)
 pardir=${stabdir}/${subid}

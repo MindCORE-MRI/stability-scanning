@@ -18,7 +18,7 @@ library(lubridate)
 
 # Set working directory as the home directory on the data transfer computer
 #setwd("~/stability")
-setwd("~/projects/stability-scanning")
+setwd("~/stability-scanning")
 
 # Define scan sequences. Names are hard-coded, so will need to be updated if anything changes on the scanner.
 sequences <- c(
