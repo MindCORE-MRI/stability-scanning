@@ -65,7 +65,7 @@ epi5=${epi5:-$last_epi5}
 epi6=${epi6:-$last_epi6}
 
 #append new line to csv
-echo "$today,$start,$epi1,$epi2,$epi3,$epi4,$epi5,$epi6" >> $csv_file
+echo "$today,$start,$epi1,$epi2,$epi3,$epi4,$epi5,$epi6\n" >> $csv_file
 
 ## Pull dicoms from Orthanc
 orthanc_ids=$(curl -s -X POST http://localhost:8042/tools/find \
